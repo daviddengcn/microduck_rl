@@ -5,7 +5,7 @@
 
 RL training environments for [Microduck](https://github.com/pollen-robotics/microduck) —
 a ~800 g, ~25 cm tall bipedal robot — built on
-[mjlab](https://github.com/mujocolab/mjlab) (MuJoCo Warp) with PPO.
+[mjlab](https://github.com/daviddengcn/mjlab/tree/v1.3.0-apple) ([mujoco_apple](https://github.com/daviddengcn/mujoco_apple)) with PPO.
 Policies are trained here at 50 Hz, exported to ONNX, and deployed on the real
 robot by the runtime in [pollen-robotics/microduck](https://github.com/pollen-robotics/microduck).
 
@@ -21,18 +21,16 @@ reward-design lessons that made it work
 
 ## Quickstart
 
-Requires a CUDA GPU (training runs through MuJoCo Warp) and [uv](https://docs.astral.sh/uv/).
-
-> **On ARM boxes (DGX Spark / GB10, Jetson):** `uv sync` pulls ~2 GB of CUDA
-> wheels on first run and uv's default 30 s HTTP timeout can abort mid-download.
-> Export `UV_HTTP_TIMEOUT=600` for the first sync. 
+Requires Apple Silicon (macOS), Xcode Command Line Tools (`xcode-select --install`,
+for `clang++` / `install_name_tool` to compile the native `mujoco_apple` batch
+library on first import), and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/pollen-robotics/microduck_rl
+git clone https://github.com/daviddengcn/microduck_rl
 cd microduck_rl
 
-# train the walking policy (uses your GPU; ~1-2 h for a usable gait at 4096 envs)
-uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096
+# train the walking policy (pass --gpu-ids None on macOS)
+uv run train Mjlab-Velocity-Flat-MicroDuck --gpu-ids None --env.scene.num-envs 4096
 
 # watch a trained policy in the viewer
 uv run play Mjlab-Velocity-Flat-MicroDuck --wandb-run-path <entity/project/run_id>
@@ -48,7 +46,7 @@ uv run scripts/infer_policy.py --walking output.onnx
 Resume from a checkpoint:
 
 ```bash
-uv run train Mjlab-Velocity-Flat-MicroDuck --env.scene.num-envs 4096 \
+uv run train Mjlab-Velocity-Flat-MicroDuck --gpu-ids None --env.scene.num-envs 4096 \
     --agent.run-name resume --agent.load-checkpoint model_29999.pt --agent.resume True
 ```
 
@@ -262,7 +260,7 @@ joint-index mappings, reward sign conventions, and NaN guards.
 ## Related projects
 
 - [microduck](https://github.com/pollen-robotics/microduck) — the Microduck project home, including the onboard runtime that runs the exported policies
-- [mjlab](https://github.com/mujocolab/mjlab) — the training framework (MuJoCo Warp + rsl_rl)
+- [mjlab](https://github.com/daviddengcn/mjlab/tree/v1.3.0-apple) — the training framework (mujoco_apple + rsl_rl)
 - [BAM](https://github.com/Rhoban/bam) — better actuator models, by Rhoban
 
 ## License
